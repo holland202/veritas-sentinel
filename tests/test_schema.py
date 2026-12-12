@@ -16,7 +16,7 @@ def test_evidence_package_roundtrip():
     data = pkg.model_dump()
     restored = EvidencePackage.model_validate(data)
     assert restored.incident_id == pkg.incident_id
-    assert restored.schema_version == "0.1.0"
+    assert restored.schema_version == "0.1.1"
     assert restored.verify_integrity() is True
 
 def test_package_hash_changes_on_tamper():

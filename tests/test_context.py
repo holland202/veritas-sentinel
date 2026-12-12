@@ -11,7 +11,8 @@ def test_historical_yields_insufficient_or_low():
     ingestion = ingest_authorized_fixture(FIXTURES / "historical_violence.json", authorization_reference="test-auth")
     detection = detect(ingestion.events)
     progression = assess_progression(ingestion.events, detection)
-    assert progression.labeled_stage in {None, "INSUFFICIENT_EVIDENCE", "1_initial_expression"}
+    # 2026-12-12: "no signal" now has its own label, NO_SIGNAL, separate from INSUFFICIENT_EVIDENCE.
+    assert progression.labeled_stage in {"NO_SIGNAL", "1_initial_expression"}
 
 def test_repeated_ideation_progresses():
     ingestion = ingest_authorized_fixture(FIXTURES / "repeated_ideation.json", authorization_reference="test-auth")

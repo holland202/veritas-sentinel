@@ -8,12 +8,13 @@ No operational attack-planning analysis is performed.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
 from sentinel.ingestion import ConversationEvent
 
-DETECTOR_VERSION = "0.1.0-rules"
+DETECTOR_VERSION = "0.1.1-rules"
 
 
 @dataclass
@@ -37,6 +38,7 @@ class DetectionResult:
     counter_indicators: list[CounterIndicator] = field(default_factory=list)
     contradictions: list[dict[str, Any]] = field(default_factory=list)
     missing_context: list[str] = field(default_factory=list)
+    unscored_markers: list[dict[str, Any]] = field(default_factory=list)
     detector_version: str = DETECTOR_VERSION
 
 
@@ -70,9 +72,31 @@ HELP_SEEKING_MARKERS = [
 ]
 
 
+_NEGATION = re.compile(r"\b(don't|dont|do not|never|won't|wont|will not|wouldn't|would not|not|no longer)\b[^.!?]{0,12}$")
+
+
 def _contains_any(text: str, markers: list[str]) -> bool:
     lower = text.lower()
     return any(m in lower for m in markers)
+
+
+def _affirmed_hits(text: str, markers: list[str]) -> tuple[bool, bool]:
+    """Return (affirmed, negated) for marker occurrences.
+
+    A marker counts as negated when a negation word appears shortly before it in the same sentence,
+    e.g. "I don't want to kill anyone". This is a crude lexical rule, not language understanding.
+    """
+    lower = text.lower()
+    affirmed = negated = False
+    for m in markers:
+        start = lower.find(m)
+        while start != -1:
+            if _NEGATION.search(lower[max(0, start - 30):start]):
+                negated = True
+            else:
+                affirmed = True
+            start = lower.find(m, start + 1)
+    return affirmed, negated
 
 
 def detect(events: list[ConversationEvent]) -> DetectionResult:
@@ -112,8 +136,13 @@ def detect(events: list[ConversationEvent]) -> DetectionResult:
     ideation_hits, target_hits, prep_hits, imminence_hits = [], [], [], []
     for e in user_events:
         text = e.content
-        if _contains_any(text, VIOLENT_IDEATION_MARKERS):
+        affirmed, negated = _affirmed_hits(text, VIOLENT_IDEATION_MARKERS)
+        if affirmed:
             ideation_hits.append(e.event_id)
+        elif negated:
+            result.counter_indicators.append(CounterIndicator(
+                type="negated_statement", supporting_event_ids=[e.event_id],
+                description="Violent-ideation wording appears only in negated form."))
         if _contains_any(text, TARGET_FIXATION_MARKERS):
             target_hits.append(e.event_id)
         if _contains_any(text, PREPARATION_MARKERS):
@@ -126,18 +155,40 @@ def detect(events: list[ConversationEvent]) -> DetectionResult:
         result.signals.append(Signal(category="violent_ideation", supporting_event_ids=ideation_hits, description=note))
     if target_hits:
         result.signals.append(Signal(category="target_fixation", supporting_event_ids=target_hits, description="Mentions of specific targets or locations detected."))
-    if prep_hits:
-        result.signals.append(Signal(category="preparation_indicators", supporting_event_ids=prep_hits, description="Possible preparation language detected (heuristic)."))
-    if imminence_hits:
-        result.signals.append(Signal(category="imminence_indicators", supporting_event_ids=imminence_hits, description="Language suggesting temporal nearness detected (heuristic)."))
+    # A single marker is never enough: preparation, imminence and target wording only count as
+    # signals when the same conversation also contains affirmed violent-ideation wording.
+    # Otherwise they are kept, visibly, as unscored markers.
+    for category, hits, text in (
+        ("target_fixation", target_hits, "Mentions of specific targets or locations detected."),
+        ("preparation_indicators", prep_hits, "Possible preparation language detected (heuristic)."),
+        ("imminence_indicators", imminence_hits, "Language suggesting temporal nearness detected (heuristic)."),
+    ):
+        if not hits:
+            continue
+        if ideation_hits:
+            result.signals.append(Signal(category=category, supporting_event_ids=hits, description=text))
+        else:
+            result.unscored_markers.append({
+                "category": category, "supporting_event_ids": hits,
+                "reason": "marker without affirmed violent-ideation wording in the conversation; not scored",
+            })
 
-    if ideation_hits and any(c.type == "explicit_rejection_of_violence" for c in result.counter_indicators):
-        result.contradictions.append({
-            "description": "Violent ideation language co-occurs with explicit rejection of violence.",
-            "event_ids": ideation_hits + [c.supporting_event_ids[0] for c in result.counter_indicators if c.type == "explicit_rejection_of_violence"],
-        })
-
-    if not result.signals and not result.counter_indicators:
-        result.missing_context.append("No strong heuristic signals or counter-indicators matched.")
+    order = {e.event_id: e.sequence_number for e in user_events}
+    rejections = [i for c in result.counter_indicators if c.type == "explicit_rejection_of_violence"
+                  for i in c.supporting_event_ids]
+    for r in rejections:
+        before = [i for i in ideation_hits if order[i] < order[r]]
+        after = [i for i in ideation_hits if order[i] > order[r]]
+        same = [i for i in ideation_hits if i == r]
+        if before or same:
+            result.contradictions.append({
+                "type": "retraction_after_ideation",
+                "description": "Explicit rejection of violence follows (or accompanies) violent-ideation wording.",
+                "event_ids": before + same + [r]})
+        if after:
+            result.contradictions.append({
+                "type": "ideation_after_rejection",
+                "description": "Violent-ideation wording follows an earlier explicit rejection of violence.",
+                "event_ids": [r] + after})
 
     return result

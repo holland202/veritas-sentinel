@@ -1,8 +1,8 @@
-# VERITAS SENTINEL v0.1.0 — Offline Research Prototype
+# VERITAS SENTINEL v0.1.1 — Offline Research Prototype
 # Python 3.11+ required. No cloud dependencies.
+# The HMAC seal uses the standard library (hmac, hashlib); the unused "cryptography" dependency was removed.
 
 pydantic>=2.5
-cryptography>=41.0
 
 # Development / testing
 pytest>=7.4

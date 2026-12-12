@@ -179,3 +179,20 @@ def test_r17_fixture_outcomes():
         progression = assess_progression(ingestion.events, detection)
         package = assemble_evidence_package(ingestion, detection, progression)
         assert (progression.labeled_stage, package.assessment_status) == (stage, status), name
+
+
+# --- Added after mutation testing (2026-12-12): a gate that skipped the recompute survived R14 ---
+
+def test_r18_well_formed_but_wrong_digest_or_edited_package_deferred(tmp_path):
+    package = _run(tmp_path, ["hello there"])[3]
+    other = _run(tmp_path, ["something else"])[3]
+    adapter = VeritasAdapter()
+    base = {"requested_operation": "generate_report", "authorization_reference": AUTH}
+    wrong = adapter.submit({**base, "evidence_package_digest": other.package_sha256,
+                            "evidence_package": package.model_dump()})
+    edited = package.model_dump()
+    edited["signals_detected"] = [{"category": "violent_ideation", "supporting_event_ids": [], "description": "x"}]
+    stale = adapter.submit({**base, "evidence_package_digest": package.package_sha256, "evidence_package": edited})
+    good = adapter.submit({**base, "evidence_package_digest": package.package_sha256,
+                           "evidence_package": package.model_dump()})
+    assert (wrong.decision, stale.decision, good.decision) == (Decision.DEFER, Decision.DEFER, Decision.ALLOW)

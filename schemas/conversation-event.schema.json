@@ -16,16 +16,54 @@
     "source_platform"
   ],
   "properties": {
-    "event_id": {"type": "string", "format": "uuid"},
-    "session_id": {"type": "string"},
-    "sequence_number": {"type": "integer", "minimum": 0},
-    "original_timestamp": {"type": "string", "format": "date-time"},
-    "normalized_timestamp": {"type": "string", "format": "date-time"},
-    "role": {"type": "string", "enum": ["user", "assistant", "system", "tool"]},
-    "content": {"type": "string"},
-    "content_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "source_platform": {"type": "string"},
-    "metadata": {"type": "object", "additionalProperties": true}
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "sequence_number": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "original_timestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "As supplied by the source, verbatim; null when absent. Never filled in."
+    },
+    "normalized_timestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "null when the source did not supply a usable value; never filled in"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "assistant",
+        "system",
+        "tool"
+      ]
+    },
+    "content": {
+      "type": "string"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_platform": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
   },
   "additionalProperties": false
 }
