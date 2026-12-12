@@ -42,5 +42,5 @@ Human Reviewer
 - Offline only.
 - No cloud model calls.
 - No autonomous enforcement.
-- Original content immutable within the package.
+- Original content is not altered by analysis. The package is not immutable: its hash shows accidental change, and only the optional HMAC seal shows deliberate edits.
 - Analytical fields are annotations, not replacements.

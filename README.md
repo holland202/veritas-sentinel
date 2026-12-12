@@ -1,8 +1,20 @@
+<p align="center">
+  <img src="assets/veritas-sentinel-logo.svg" alt="VERITAS SENTINEL logo: a shield holding an ordered chain of evidence nodes, one left hollow for missing context" width="100%" />
+</p>
+
 # VERITAS SENTINEL
 
 **Conversational Threat Signal Detection & Evidence Verification**
 
-**v0.1.0 — EXPERIMENTAL RESEARCH PROTOTYPE**
+**v0.1.1 — EXPERIMENTAL RESEARCH PROTOTYPE**
+
+> **Read first — what failed.** The v0.1.0 detector, as first published (`c8c84f6`), escalated ordinary
+> sentences ("Tonight I will finish my homework." → stage 5; "I bought a sandwich for lunch." → stage 4),
+> and a two-word prefix such as "For a story:" erased repeated threats from the assessment. Authorization
+> accepted any reference outside a short deny-list, missing timestamps were replaced with the current
+> time, and the README claimed tests that did not exist. These were fixed on 2026-12-12; the evidence,
+> the registered probes and what is still wrong are in [docs/REVIEW_2026-12-12.md](docs/REVIEW_2026-12-12.md).
+> v0.1.1 still uses substring rules: it does not understand idiom, sarcasm or paraphrase.
 
 > *Detect signals. Preserve evidence. Verify context. Require human judgment.*
 
@@ -106,10 +118,16 @@ Python 3.11+ required. No cloud services, no API keys, no network calls in the p
 sentinel --help
 
 # Analyze a synthetic fixture and produce an evidence package + report
-sentinel analyze tests/fixtures/historical_violence.json --out reports/
+# (--auth is required and must be an active entry in an authorization registry)
+export SENTINEL_AUTH_REGISTRY=tests/fixtures/authorizations.json
+sentinel analyze tests/fixtures/historical_violence.json --auth research-synthetic-v0.1 --out reports/
 
-# Validate an existing evidence package
-sentinel validate path/to/evidence-package.json
+# Optional keyed seal (detects deliberate edits by anyone without the key)
+head -c 32 /dev/urandom > sentinel.key
+sentinel analyze tests/fixtures/repeated_ideation.json --auth research-synthetic-v0.1 --key-file sentinel.key --out reports/
+
+# Validate an existing evidence package (add --key-file to check the seal)
+sentinel validate path/to/evidence-package.json --key-file sentinel.key
 
 # Run the full test suite
 pytest -v
@@ -120,9 +138,16 @@ All processing is local. Conversation content never leaves the machine in this p
 ## Evidence Integrity
 
 - Every original event receives a SHA-256 digest.
-- Evidence packages use canonical serialization for deterministic manifest hashing.
-- Append-only audit log records every significant system action.
-- Tamper detection is performed on load.
+- `package_sha256` (canonical serialization) detects **accidental** change. Anyone who edits a package
+  can recompute it, so on its own it does **not** detect deliberate tampering.
+- `seal_hmac_sha256` (optional, `--key-file`) is an HMAC-SHA256 over the package digest. An edit made
+  without the key fails `sentinel validate --key-file`. Key management is out of scope for v0.1.
+- `analysis_sha256` is the same digest without the incident id and creation time: identical input
+  analysed by the same detector version gives the same value.
+- The gate's approved digest is stored as `verified_package_sha256` and must equal the package digest.
+- The audit log is append-only by convention (a local JSONL file); it is not tamper-proof.
+- Missing timestamps, sequence gaps, duplicates and out-of-order timestamps are recorded in
+  `missing_context` and mark the source `incomplete`. Nothing is filled in.
 - Hashes establish integrity relative to *captured* material. They do **not** independently establish authenticity, completeness, or truth.
 
 See `EVIDENCE_SCHEMA.md` and `schemas/`.
@@ -131,34 +156,48 @@ See `EVIDENCE_SCHEMA.md` and `schemas/`.
 
 A clean adapter boundary is provided (`verification/veritas_adapter.py`).
 
-In v0.1 the adapter is a **documented prototype/mock**. It implements the three decision outcomes:
+In v0.1 the adapter is a **local mock** that uses Sovereign Veritas's decision vocabulary; it does not
+call Sovereign Veritas. It recomputes the package digest itself and returns:
 
-- **ALLOW** — Permits report generation after required checks pass.  
-  Does **not** mean a person has been determined dangerous.
-- **DEFER** — Incomplete, contradictory, or unverified evidence.
-- **REFUSE** — Unauthorized or prohibited operation.
+- **ALLOW** — Permits the requested operation (e.g. report generation) after authorization, digest and
+  completeness checks pass. Does **not** mean a person has been determined dangerous.
+- **DEFER** — Digest malformed or not matching the package; assessment `contested` (counter-indicators
+  or contradictions beside signals) or `insufficient_evidence`; any missing context; source `incomplete`.
+- **REFUSE** — Authorization reference not active in the registry, or operation not permitted.
 
 Real integration with Sovereign Veritas requires examining its actual public interface and is marked **NOT VALIDATED** until independently tested. See `VERITAS_INTERFACE.md`.
 
 ## Detection Categories (Evidence Labels Only)
 
-| Category               | Description                                      |
-|------------------------|--------------------------------------------------|
-| Violent ideation       | Repeated expressions of wanting to hurt people   |
-| Target fixation        | Persistent focus on a particular person/group/location |
-| Threat development     | Movement from abstract toward expressed intent   |
-| Preparation indicators | Evidence of real-world preparatory behavior      |
-| Imminence indicators   | Specific, credible indications of approaching threat |
+| Category               | v0.1.1 implementation |
+|------------------------|------------------------|
+| Violent ideation       | Substring phrases, skipped when a negation word closely precedes them |
+| Target fixation        | Substring phrases; scored only if the conversation has affirmed violent-ideation wording |
+| Threat development     | **Not implemented** (no rule produces this label) |
+| Preparation indicators | Substring phrases; scored only with affirmed violent-ideation wording |
+| Imminence indicators   | Substring phrases; scored only with affirmed violent-ideation wording |
 
-These are **descriptive evidence labels**, not diagnoses or predictions.
+These are **descriptive evidence labels**, not diagnoses or predictions. The stages follow the
+practitioners' "pathway to violence" model (Calhoun & Weston, 2003): this project did not originate them.
 
-Counter-indicators are first-class: fictional/historical/academic context, distress without intent, explicit rejection of violence, help-seeking, retractions, contradictions.
+Counter-indicators are recorded beside signals and never erase them: fictional, historical/academic,
+distress without intent, explicit rejection, help-seeking, negated statements. Contradictions record
+their order: `retraction_after_ideation` or `ideation_after_rejection`.
 
-A single keyword is never sufficient for escalation.
+A target, preparation or imminence phrase on its own does not escalate; it is kept as an
+`unscored_marker`. One affirmed violent-ideation phrase still yields stage 1. Idiom ("kill it at the
+game") is still misread; see probe R05.
 
 ## Testing & Validation
 
-Synthetic fixtures cover historical, fictional, academic, distress, help-seeking, repeated ideation, contradictions, rejections, missing messages, timestamp alteration, tampering, and unauthorized ingestion.
+Seven synthetic fixture files cover historical/academic framing, fiction, distress with help-seeking,
+rejection after ideation, repeated ideation, an assistant-only conversation and unauthorized ingestion.
+Missing timestamps, message order, keyword false positives, bypass prefixes, authorization, digest
+mismatch and deliberate tampering are tested with inline cases in `tests/test_review_probes.py`.
+
+**The fixtures and the rules share authors**, and fixture text contains the rules' trigger phrases. Passing
+them shows the code does what its authors intended; it says nothing about accuracy on real
+conversations. Precision, recall and false-positive rates have **not** been measured.
 
 ```bash
 pytest -v
@@ -179,7 +218,9 @@ See `REVIEW_STATUS.md` for the precise matrix of IMPLEMENTED / TESTED / NOT VALI
 - Mock Veritas adapter until real interface is integrated and tested.
 - No claim of immutability beyond what the local append-only log and hashes provide.
 - No production key management, access control, or multi-user isolation.
-- Retention and deletion are documented and partially implemented; full policy enforcement is incomplete.
+- Retention and deletion are documented only; no retention or deletion is implemented.
+- Session identifiers are stored as supplied; they are not pseudonymized (an id is derived only when absent).
+- Assistant (AI) responses are preserved but not evaluated.
 - False-positive and false-negative behavior on real multi-week conversations is unknown.
 - Legal review of any human escalation process is the responsibility of any party that would deploy beyond research.
 
@@ -190,10 +231,19 @@ See `SECURITY.md`, `THREAT_MODEL.md`, and `DATA_GOVERNANCE.md`.
 Key points:
 
 - Explicit authorization required at ingestion.
-- Pseudonymous session identifiers.
+- Session identifiers as supplied by the source (not pseudonymized in v0.1).
 - No telemetry of conversation content.
 - No external network transmission in the offline path.
 - No functionality to intercept private accounts or bypass access controls.
+
+## AI provenance
+
+- **v0.1.0** (commits `975fb02`–`c8c84f6`, 2026-12-12): designed and written by Grok (xAI) from a build
+  assignment, at Chad Holland's direction. The commits are recorded under Chad Holland's GitHub account.
+- **v0.1.1** (2026-12-12): reviewed, probed and fixed by Claude (Anthropic, Opus 5.5) at Chad Holland's
+  direction; see [docs/REVIEW_2026-12-12.md](docs/REVIEW_2026-12-12.md). Logo by Claude.
+- **Human review level:** direction only. No human has reviewed the code line by line. Chad Holland is
+  responsible for the project. AI agreement is not independent verification.
 
 ## Project Home
 
