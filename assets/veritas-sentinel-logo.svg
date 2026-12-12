@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 240" width="880" height="240" role="img" aria-labelledby="t d">
+  <title id="t">VERITAS SENTINEL logo</title>
+  <desc id="d">A shield holding an ordered chain of evidence nodes, one of them left hollow to show missing context, beside the words VERITAS SENTINEL and the line: evidence before conclusions.</desc>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="880" height="240" rx="24" fill="#0d1117"/>
+  <!-- shield -->
+  <path d="M120 28 L196 54 V118 C196 170 162 202 120 218 C78 202 44 170 44 118 V54 Z"
+        fill="#122638" stroke="url(#edge)" stroke-width="6" stroke-linejoin="round"/>
+  <!-- ordered evidence chain: sequence runs top to bottom -->
+  <line x1="120" y1="64" x2="120" y2="182" stroke="#2b4a5e" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="120" cy="66" r="11" fill="#34d399"/>
+  <circle cx="120" cy="104" r="11" fill="#34d399"/>
+  <circle cx="120" cy="142" r="11" fill="#122638" stroke="#a6b6c7" stroke-width="3" stroke-dasharray="4 4"/>
+  <circle cx="120" cy="180" r="11" fill="#22d3ee"/>
+  <!-- digest ticks -->
+  <g stroke="#67e8f9" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <line x1="140" y1="66" x2="162" y2="66"/>
+    <line x1="140" y1="104" x2="162" y2="104"/>
+    <line x1="140" y1="180" x2="162" y2="180"/>
+    <line x1="78" y1="66" x2="100" y2="66"/>
+    <line x1="78" y1="104" x2="100" y2="104"/>
+    <line x1="78" y1="180" x2="100" y2="180"/>
+  </g>
+  <!-- wordmark -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="236" y="112" fill="#e6edf3" font-size="58" font-weight="800" letter-spacing="6">VERITAS</text>
+    <text x="236" y="164" fill="#34d399" font-size="40" font-weight="700" letter-spacing="10">SENTINEL</text>
+    <text x="238" y="200" fill="#a6b6c7" font-size="18" letter-spacing="1.5">Evidence before conclusions · human judgment required</text>
+  </g>
+</svg>

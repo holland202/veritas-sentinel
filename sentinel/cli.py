@@ -10,19 +10,30 @@ from pathlib import Path
 
 from sentinel.context import assess_progression
 from sentinel.detection import detect
-from sentinel.evidence import assemble_evidence_package
+from sentinel.evidence import assemble_evidence_package, seal_package, verify_seal
 from sentinel.ingestion import AuthorizationError, ingest_authorized_fixture
 from sentinel.reporting import package_to_json, package_to_markdown
 from storage.audit_log import AuditLog
 from verification.veritas_adapter import VeritasAdapter
 
 
+def _read_key(path: Path | None) -> bytes | None:
+    if path is None:
+        return None
+    key = path.read_bytes().strip()
+    if len(key) < 32:
+        raise SystemExit("Key file must contain at least 32 bytes.")
+    return key
+
+
 def cmd_analyze(args: argparse.Namespace) -> int:
-    audit = AuditLog("audit.jsonl")
+    audit = AuditLog(args.audit_log)
     audit.append("analyze_start", {"fixture": str(args.fixture), "auth": args.auth})
+    key = _read_key(args.key_file)
 
     try:
-        ingestion = ingest_authorized_fixture(args.fixture, authorization_reference=args.auth)
+        ingestion = ingest_authorized_fixture(args.fixture, authorization_reference=args.auth,
+                                              registry=args.registry)
     except AuthorizationError as e:
         print(f"AUTHORIZATION REFUSED: {e}", file=sys.stderr)
         audit.append("analyze_refused", {"reason": str(e)})
@@ -32,18 +43,19 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     progression = assess_progression(ingestion.events, detection)
     package = assemble_evidence_package(ingestion, detection, progression)
 
-    adapter = VeritasAdapter()
+    adapter = VeritasAdapter(registry=args.registry)
     request = {
         "request_id": str(uuid.uuid4()),
         "incident_id": package.incident_id,
         "requested_operation": "generate_report",
         "evidence_package_digest": package.package_sha256,
+        "evidence_package": package.model_dump(),
         "authorization_reference": args.auth,
     }
     result = adapter.submit(request)
-    package.verification_status = result.decision.value
-    package.verification_notes = result.notes
-    package = package.finalize()
+    package.record_verification(result)
+    if key is not None:
+        seal_package(package, key)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -55,6 +67,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 
     audit.append("analyze_complete", {
         "incident_id": package.incident_id,
+        "package_sha256": package.package_sha256,
         "verification": result.decision.value,
         "stage": (package.progression_assessment or {}).get("labeled_stage"),
     })
@@ -65,6 +78,8 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     print(f"Incident:     {package.incident_id}")
     print(f"Verification: {result.decision.value}")
     print(f"Stage:        {(package.progression_assessment or {}).get('labeled_stage')}")
+    print(f"Assessment:   {package.assessment_status}")
+    print(f"Sealed:       {'yes (HMAC-SHA256)' if package.seal_hmac_sha256 else 'no - hash detects accidental change only'}")
     print(f"JSON:         {json_path}")
     print(f"Markdown:     {md_path}")
     print()
@@ -77,12 +92,18 @@ def cmd_validate(args: argparse.Namespace) -> int:
     from sentinel.evidence import EvidencePackage
     data = json.loads(Path(args.package).read_text(encoding="utf-8"))
     pkg = EvidencePackage.model_validate(data)
-    ok = pkg.verify_integrity()
-    if ok:
-        print(f"Integrity OK — {args.package}")
+    if not pkg.verify_integrity():
+        print(f"Integrity FAILED - {args.package}", file=sys.stderr)
+        return 1
+    key = _read_key(args.key_file)
+    if key is not None:
+        if not verify_seal(pkg, key):
+            print(f"Seal FAILED - {args.package}", file=sys.stderr)
+            return 1
+        print(f"Integrity and seal OK - {args.package}")
         return 0
-    print(f"Integrity FAILED — {args.package}", file=sys.stderr)
-    return 1
+    print(f"Hash OK (detects accidental change only; seal not checked) - {args.package}")
+    return 0
 
 
 def cmd_version(_: argparse.Namespace) -> int:
@@ -100,12 +121,18 @@ def main() -> int:
 
     p_analyze = sub.add_parser("analyze", help="Analyze an authorized conversation fixture")
     p_analyze.add_argument("fixture", type=Path)
-    p_analyze.add_argument("--auth", "-a", default="research-synthetic-v0.1")
+    p_analyze.add_argument("--auth", "-a", required=True,
+                           help="authorization reference; must be active in the registry")
+    p_analyze.add_argument("--registry", type=Path, default=None,
+                           help="authorization registry JSON (default: $SENTINEL_AUTH_REGISTRY or ./authorizations.json)")
+    p_analyze.add_argument("--key-file", type=Path, default=None, help="secret key for the HMAC seal")
+    p_analyze.add_argument("--audit-log", type=Path, default=Path("audit.jsonl"))
     p_analyze.add_argument("--out", "-o", default="reports")
     p_analyze.set_defaults(func=cmd_analyze)
 
     p_validate = sub.add_parser("validate", help="Validate evidence package integrity")
     p_validate.add_argument("package", type=Path)
+    p_validate.add_argument("--key-file", type=Path, default=None, help="check the HMAC seal with this key")
     p_validate.set_defaults(func=cmd_validate)
 
     p_version = sub.add_parser("version", help="Show version")

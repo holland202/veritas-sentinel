@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veritas-sentinel"
-version = "0.1.0"
+version = "0.1.1"
 description = "VERITAS SENTINEL — Conversational Threat Signal Detection & Evidence Verification (Experimental Research Prototype)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [
-    {name = "Chad Edward Holland", email = "c.holland.arch@proton.me"}
+    {name = "Chad Edward Holland"}
 ]
 keywords = ["research", "evidence", "detection", "verification", "sovereign", "offline"]
 classifiers = [
@@ -26,7 +26,6 @@ classifiers = [
 
 dependencies = [
     "pydantic>=2.5",
-    "cryptography>=41.0",
 ]
 
 [project.optional-dependencies]

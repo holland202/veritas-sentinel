@@ -9,15 +9,41 @@
     "incident_id",
     "requested_operation",
     "evidence_package_digest",
-    "authorization_reference"
+    "authorization_reference",
+    "evidence_package"
   ],
   "properties": {
-    "request_id": {"type": "string", "format": "uuid"},
-    "incident_id": {"type": "string", "format": "uuid"},
-    "requested_operation": {"type": "string", "enum": ["generate_report", "escalate_to_human", "archive"]},
-    "evidence_package_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "authorization_reference": {"type": "string"},
-    "context": {"type": "object", "additionalProperties": true}
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "incident_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "requested_operation": {
+      "type": "string",
+      "enum": [
+        "generate_report",
+        "escalate_to_human",
+        "archive"
+      ]
+    },
+    "evidence_package_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "authorization_reference": {
+      "type": "string"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "evidence_package": {
+      "$ref": "evidence-package.schema.json",
+      "description": "The adapter recomputes the digest from this package and DEFERs on mismatch."
+    }
   },
   "additionalProperties": false
 }

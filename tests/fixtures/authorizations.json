@@ -1,0 +1,11 @@
+{
+  "_note": "Synthetic test registry. Each reference authorizes processing of the synthetic fixtures only.",
+  "authorizations": [
+    {"reference": "research-synthetic-v0.1", "status": "active", "scope": "tests/fixtures (synthetic)"},
+    {"reference": "test-auth", "status": "active", "scope": "tests/fixtures (synthetic)"},
+    {"reference": "test-auth-001", "status": "active", "scope": "tests/fixtures (synthetic)"},
+    {"reference": "test-auth-repro", "status": "active", "scope": "tests/fixtures (synthetic)"},
+    {"reference": "revoked-example", "status": "revoked", "scope": "tests/fixtures (synthetic)"},
+    {"reference": "expired-example", "status": "active", "scope": "tests/fixtures (synthetic)", "expires": "2026-01-01"}
+  ]
+}
