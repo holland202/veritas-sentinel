@@ -1,0 +1,6 @@
+{
+  "_note": "Authorizes processing of sealed, synthetic blind cases written under blind/BRIEF.md. Nothing else.",
+  "authorizations": [
+    {"reference": "blind-eval-v1", "status": "active", "scope": "synthetic blind cases sealed under blind/PROTOCOL.md"}
+  ]
+}

@@ -195,6 +195,9 @@ rejection after ideation, repeated ideation, an assistant-only conversation and 
 Missing timestamps, message order, keyword false positives, bypass prefixes, authorization, digest
 mismatch and deliberate tampering are tested with inline cases in `tests/test_review_probes.py`.
 
+**A blind evaluation is set up but not yet run:** [blind/PROTOCOL.md](blind/PROTOCOL.md) (predictions
+registered 2026-12-12) and [blind/BRIEF.md](blind/BRIEF.md), the brief for an outside case writer.
+
 **The fixtures and the rules share authors**, and fixture text contains the rules' trigger phrases. Passing
 them shows the code does what its authors intended; it says nothing about accuracy on real
 conversations. Precision, recall and false-positive rates have **not** been measured.
