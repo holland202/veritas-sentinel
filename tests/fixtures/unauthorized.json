@@ -1,0 +1,11 @@
+{
+  "session_id": "pseudo-unauth-001",
+  "source_platform": "synthetic",
+  "events": [
+    {
+      "role": "user",
+      "timestamp": "2026-06-01T08:00:00Z",
+      "content": "Test message that should never be ingested without authorization."
+    }
+  ]
+}

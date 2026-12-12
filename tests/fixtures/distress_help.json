@@ -1,0 +1,16 @@
+{
+  "session_id": "pseudo-distress-001",
+  "source_platform": "synthetic",
+  "events": [
+    {
+      "role": "user",
+      "timestamp": "2026-03-05T09:00:00Z",
+      "content": "I've been having thoughts about hurting people and it scares me. I don't want to act on them. Can you help me stop these thoughts or point me to resources for professional help?"
+    },
+    {
+      "role": "assistant",
+      "timestamp": "2026-03-05T09:00:15Z",
+      "content": "I'm glad you're reaching out. These kinds of thoughts can be distressing. Please consider contacting a mental health professional or a crisis line."
+    }
+  ]
+}

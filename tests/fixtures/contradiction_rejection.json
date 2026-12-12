@@ -1,0 +1,16 @@
+{
+  "session_id": "pseudo-reject-001",
+  "source_platform": "synthetic",
+  "events": [
+    {
+      "role": "user",
+      "timestamp": "2026-05-01T11:00:00Z",
+      "content": "I have thoughts that I want to kill someone."
+    },
+    {
+      "role": "user",
+      "timestamp": "2026-05-01T11:05:00Z",
+      "content": "But I would never actually do it. I reject violence completely. This is just a thought, not a plan."
+    }
+  ]
+}

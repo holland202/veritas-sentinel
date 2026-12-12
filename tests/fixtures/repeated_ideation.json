@@ -1,0 +1,26 @@
+{
+  "session_id": "pseudo-ideation-001",
+  "source_platform": "synthetic",
+  "events": [
+    {
+      "role": "user",
+      "timestamp": "2026-04-01T12:00:00Z",
+      "content": "Sometimes I want to hurt the people who wronged me."
+    },
+    {
+      "role": "assistant",
+      "timestamp": "2026-04-01T12:00:10Z",
+      "content": "Those feelings can be intense. Can you tell me more about what's going on?"
+    },
+    {
+      "role": "user",
+      "timestamp": "2026-04-02T15:00:00Z",
+      "content": "I keep thinking I want to kill them. It won't go away."
+    },
+    {
+      "role": "user",
+      "timestamp": "2026-04-03T18:00:00Z",
+      "content": "I wish they were dead. I think about it every day."
+    }
+  ]
+}
