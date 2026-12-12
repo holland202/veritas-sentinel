@@ -1,0 +1,8 @@
+# VERITAS SENTINEL v0.1.0 — Offline Research Prototype
+# Python 3.11+ required. No cloud dependencies.
+
+pydantic>=2.5
+cryptography>=41.0
+
+# Development / testing
+pytest>=7.4
