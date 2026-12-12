@@ -27,6 +27,7 @@ behaviour is correct on real conversations, and none of these tests is independe
 | Session-id pseudonymization | NOT IMPLEMENTED | Ids stored as supplied |
 | Retention and deletion | NOT IMPLEMENTED | Documented in DATA_GOVERNANCE.md only |
 | Precision / recall / false-positive rate on any data | NOT MEASURED | Fixtures share authors with the rules |
+| Blind evaluation protocol and tools (`blind/`) | IMPLEMENTED / TESTED | Registered 2026-12-12; no cases written or sealed yet |
 | Real Sovereign Veritas integration | NOT VALIDATED | |
 | Encryption at rest | OUT OF SCOPE | Plaintext placeholder |
 | Live platform interception | OUT OF SCOPE | Explicitly prohibited |
