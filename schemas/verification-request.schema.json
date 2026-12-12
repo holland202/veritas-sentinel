@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holland202.github.io/veritas-sentinel/schemas/verification-request.schema.json",
+  "title": "VerificationRequest",
+  "description": "Request submitted to the Veritas adapter for an ALLOW/DEFER/REFUSE decision.",
+  "type": "object",
+  "required": [
+    "request_id",
+    "incident_id",
+    "requested_operation",
+    "evidence_package_digest",
+    "authorization_reference"
+  ],
+  "properties": {
+    "request_id": {"type": "string", "format": "uuid"},
+    "incident_id": {"type": "string", "format": "uuid"},
+    "requested_operation": {"type": "string", "enum": ["generate_report", "escalate_to_human", "archive"]},
+    "evidence_package_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "authorization_reference": {"type": "string"},
+    "context": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": false
+}
