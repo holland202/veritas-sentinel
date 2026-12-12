@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holland202.github.io/veritas-sentinel/schemas/evidence-package.schema.json",
+  "title": "EvidencePackage",
+  "description": "Versioned, machine-readable evidence package for human review. Analytical annotations are separate from original content.",
+  "type": "object",
+  "required": [
+    "incident_id",
+    "schema_version",
+    "created_at",
+    "source_platform",
+    "authorized_acquisition_method",
+    "authorization_reference",
+    "source_integrity_status",
+    "session_id",
+    "original_events",
+    "detector_version",
+    "signals_detected",
+    "counter_indicators",
+    "contradictions",
+    "missing_context",
+    "assessment_status",
+    "verification_status",
+    "human_review_status",
+    "package_sha256"
+  ],
+  "properties": {
+    "incident_id": {"type": "string", "format": "uuid"},
+    "schema_version": {"type": "string", "const": "0.1.0"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "source_platform": {"type": "string"},
+    "authorized_acquisition_method": {"type": "string"},
+    "authorization_reference": {"type": "string"},
+    "source_integrity_status": {"type": "string", "enum": ["verified", "unverified", "tampered", "incomplete"]},
+    "session_id": {"type": "string"},
+    "original_events": {
+      "type": "array",
+      "items": {"$ref": "conversation-event.schema.json"},
+      "minItems": 1
+    },
+    "detector_version": {"type": "string"},
+    "signals_detected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category", "supporting_event_ids", "description"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["violent_ideation", "target_fixation", "threat_development", "preparation_indicators", "imminence_indicators"]
+          },
+          "supporting_event_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+          "description": {"type": "string"},
+          "confidence_note": {"type": "string"}
+        }
+      }
+    },
+    "counter_indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "supporting_event_ids", "description"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["fictional_context", "historical_academic_context", "distress_without_intent", "explicit_rejection_of_violence", "help_seeking", "retraction", "contradictory_statement"]
+          },
+          "supporting_event_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "contradictions": {"type": "array", "items": {"type": "object"}},
+    "missing_context": {"type": "array", "items": {"type": "string"}},
+    "progression_assessment": {"type": "object"},
+    "assessment_status": {"type": "string", "enum": ["pending", "complete", "insufficient_evidence"]},
+    "verification_status": {"type": "string", "enum": ["not_submitted", "ALLOW", "DEFER", "REFUSE"]},
+    "verification_notes": {"type": "string"},
+    "human_review_status": {"type": "string", "enum": ["pending", "in_progress", "completed", "not_required"]},
+    "package_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
