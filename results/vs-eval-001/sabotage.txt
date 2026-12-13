@@ -1,0 +1,17 @@
+VS-EVAL-001 | Sentinel 0.1.1-rules (SABOTAGE: arm A2 flags nothing)
+  rows 15691: explicit 6130, implicit 796, non threat 8765
+  A0: recall 0.0000 (explicit 0.0000, implicit 0.0000), FPR 0.0000, J 0.0000, LR+ inf, PPV at 1% 0.0, at 0.1% 0.0
+  A1: recall 0.4345 (explicit 0.4786, implicit 0.0942), FPR 0.0812, J 0.3532, LR+ 5.3482, PPV at 1% 0.0513, at 0.1% 0.0053
+  A2: recall 0.0000 (explicit 0.0000, implicit 0.0000), FPR 0.0000, J 0.0000, LR+ inf, PPV at 1% 0.0, at 0.1% 0.0
+  bootstrap (2000, seed 0): J(A2) 95% [0.0000, 0.0000]; J(A1) - J(A2) 95% [0.3404, 0.3661]
+  permutation (200, seed 0): 99th percentile of |J(A2)| 0.0000
+  P0a  HELD
+  P0b  HELD
+  P1  REFUTED
+  P2  HELD
+  P3  HELD
+  P4  REFUTED
+  P5  HELD
+VERDICT 5 of 7 as registered
+DIGEST dade076f7d583b817408b117b683c4d58b62aca504de1015e16dbd75e3e285e3
+exit=1

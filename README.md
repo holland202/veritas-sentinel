@@ -197,7 +197,14 @@ mismatch and deliberate tampering are tested with inline cases in `tests/test_re
 
 **The fixtures and the rules share authors**, and fixture text contains the rules' trigger phrases. Passing
 them shows the code does what its authors intended; it says nothing about accuracy on real
-conversations. Precision, recall and false-positive rates have **not** been measured.
+conversations. Precision, recall and false-positive rates have **not** been measured on AI conversations.
+
+**Measured once, on single public texts (2026-12-13, VS-EVAL-001):** on 15,691 human-labelled texts from the
+public ThreatCore corpus, Sentinel 0.1.1 flagged 1.3% of the threats (90 of 6,926) and 0.07% of the non-threats
+(6 of 8,765). A 20-word keyword rule separated the two far better (43% of threats, 8% of non-threats), and every
+text Sentinel flagged, the keyword rule flagged too. One of Sentinel's false flags was a message about suicide,
+scored as violence toward others because of a negation bug. Single texts are not conversations; see
+[docs/VS-EVAL-001_RESULTS.md](docs/VS-EVAL-001_RESULTS.md) for what this does and does not show.
 
 ```bash
 pytest -v
