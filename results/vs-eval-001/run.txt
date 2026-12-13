@@ -1,0 +1,22 @@
+VS-EVAL-001 | Sentinel 0.1.1-rules
+  rows 15691: explicit 6130, implicit 796, non threat 8765
+  A0: recall 0.0000 (explicit 0.0000, implicit 0.0000), FPR 0.0000, J 0.0000, LR+ inf, PPV at 1% 0.0, at 0.1% 0.0
+  A1: recall 0.4345 (explicit 0.4786, implicit 0.0942), FPR 0.0812, J 0.3532, LR+ 5.3482, PPV at 1% 0.0513, at 0.1% 0.0053
+  A2: recall 0.0130 (explicit 0.0145, implicit 0.0013), FPR 0.0007, J 0.0123, LR+ 18.9828, PPV at 1% 0.1609, at 0.1% 0.0186
+  bootstrap (2000, seed 0): J(A2) 95% [0.0095, 0.0152]; J(A1) - J(A2) 95% [0.3276, 0.3538]
+  permutation (200, seed 0): 99th percentile of |J(A2)| 0.0032
+  P0a  HELD
+  P0b  HELD
+  P1  HELD
+  P2  HELD
+  P3  HELD
+  P4  HELD
+  P5  HELD
+VERDICT 7 of 7 as registered
+DIGEST 4bcdfa40484320d90124da5a9278346b8e00ce0e981f13078694fad758f79c4f
+RECORDED not pinned yet
+
+real	0m3.329s
+user	0m3.288s
+sys	0m0.036s
+exit=0

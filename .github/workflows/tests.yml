@@ -20,3 +20,25 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Run the suite (strict xfail means a fixed known limitation also fails the build)
         run: PYTHONPATH=. python -m pytest -q -rxs
+  vs-eval-001:
+    # VS-EVAL-001 (docs/VS-EVAL-001_PREREG.md): replays the registered evaluation on the pinned public
+    # ThreatCore file; the harness checks its SHA-256 before running. --sabotage must exit 1.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt
+      - name: Fetch ThreatCore at the registered commit
+        run: |
+          git clone -q https://github.com/DavideBruni/ThreatCore "$RUNNER_TEMP/ThreatCore"
+          git -C "$RUNNER_TEMP/ThreatCore" checkout -q 6933979882efdcaf1d91e42f04abc2bade4e4842
+      - name: Replay to RECORDED (7 of 7 as registered); --sabotage must exit 1
+        run: |
+          python eval/vs_eval_001.py "$RUNNER_TEMP/ThreatCore/ThreatCore_data.csv"
+          set +e; python eval/vs_eval_001.py "$RUNNER_TEMP/ThreatCore/ThreatCore_data.csv" --sabotage; test "$?" -eq 1 || exit 1

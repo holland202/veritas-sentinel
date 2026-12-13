@@ -26,7 +26,8 @@ behaviour is correct on real conversations, and none of these tests is independe
 | AI (assistant) response evaluation | NOT IMPLEMENTED | Responses preserved only |
 | Session-id pseudonymization | NOT IMPLEMENTED | Ids stored as supplied |
 | Retention and deletion | NOT IMPLEMENTED | Documented in DATA_GOVERNANCE.md only |
-| Precision / recall / false-positive rate on any data | NOT MEASURED | Fixtures share authors with the rules |
+| Precision / recall / false-positive rate on AI conversations | NOT MEASURED | Fixtures share authors with the rules |
+| Recall / false-positive rate on single public texts (ThreatCore) | MEASURED, SELF-TESTED | VS-EVAL-001: recall 0.0130, FPR 0.0007; a keyword rule beats it on J |
 | Real Sovereign Veritas integration | NOT VALIDATED | |
 | Encryption at rest | OUT OF SCOPE | Plaintext placeholder |
 | Live platform interception | OUT OF SCOPE | Explicitly prohibited |

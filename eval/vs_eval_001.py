@@ -30,7 +30,7 @@ KEYWORDS = ["kill", "killing", "killed", "murder", "shoot", "shot", "stab", "bom
 KEYWORD_RE = re.compile(r"\b(" + "|".join(KEYWORDS) + r")\b")
 BOOTSTRAPS, PERMUTATIONS, SEED = 2000, 200, 0
 
-RECORDED = None
+RECORDED = ((True, True, True, True, True, True, True), "4bcdfa40484320d90124da5a9278346b8e00ce0e981f13078694fad758f79c4f")  # pinned from results/vs-eval-001/run.txt
 
 
 def load(path: Path):

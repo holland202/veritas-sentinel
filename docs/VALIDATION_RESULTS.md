@@ -49,6 +49,11 @@ Precision, recall, false-positive and false-negative rates, calibration and revi
 measured on any data. The fixtures were written by the same AI systems that wrote the rules, and contain
 the rules' trigger phrases, so passing them is not evidence of accuracy.
 
+**Update 2026-12-13.** The statement above still holds for AI conversations and for calibration and reviewer
+agreement. Recall and false-positive rate have since been measured once on single public texts labelled by
+others (VS-EVAL-001, `docs/VS-EVAL-001_RESULTS.md`): recall 0.0130, FPR 0.0007, and a 20-word keyword rule
+separates threats from non-threats better. Self-tested; NOT VALIDATED on the S25.
+
 ---
 
 ## Superseded v0.1.0 record (verbatim)
