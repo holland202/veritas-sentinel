@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/claude/veritas-sentinel/eval/vs_eval_001.py", line 171, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ~~~~^^^^^^^^^^^^^^
+  File "/home/claude/veritas-sentinel/eval/vs_eval_001.py", line 79, in main
+    rows = load(Path(args[0]))
+  File "/home/claude/veritas-sentinel/eval/vs_eval_001.py", line 42, in load
+    if r["Origin"].strip() != "Dataset":
+       ^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'strip'
+
+real	0m0.164s
+user	0m0.146s
+sys	0m0.016s
+exit=1

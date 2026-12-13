@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import random
 import re
@@ -36,7 +37,9 @@ def load(path: Path):
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != DATA_SHA256:
         return None
-    rows = list(csv.DictReader(data.decode("utf-8").splitlines(keepends=True)))
+    # Read as a file with newline="" (as the feasibility count did): splitlines() also splits on
+    # characters the csv module keeps inside fields, which broke rows (run attempt 1, a recorded deviation).
+    rows = list(csv.DictReader(io.StringIO(data.decode("utf-8"), newline="")))
     out = []
     for i, r in enumerate(rows):
         if r["Origin"].strip() != "Dataset":
